@@ -1,4 +1,4 @@
-"""Run in the existing Adaptive_CAGRA_Latency_Final Colab kernel after sections 1–6."""
+"""Run in the existing 03_latency_and_cross_dataset Colab kernel after sections 1–6."""
 def run_online():
     import time, json
     from pathlib import Path

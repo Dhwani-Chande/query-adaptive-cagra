@@ -1,85 +1,77 @@
 # Query-Adaptive GPU Graph Search
 
-Code, notebooks and results for the CS 594 (Vector Databases, UIC, Fall 2026) report
-*Query-Adaptive GPU Graph Search: Improving Search Efficiency for In-Distribution and
-Out-of-Distribution Queries* ([report/](report/)).
+Fixed-capacity GPU graph search gives every query the same search budget, but most queries don't need it.
+This project adds a learned, per-query second pass on top of NVIDIA cuVS **CAGRA**, without modifying the graph:
 
-A first small-capacity CAGRA search (`itopk=48`, 32 candidates) feeds ten features to a
-logistic-regression selector, run as a fused CUDA kernel. Queries predicted to benefit
-are pooled and searched again at capacity 256. The CAGRA graph is not modified.
+1. Search every query at a small capacity (`itopk=48`) and keep 32 candidates.
+2. A **fused CUDA kernel** turns the candidate distances and query/centroid similarities into 10 features and scores them with logistic regression.
+3. Only queries predicted to gain recall are **pooled** across batches and searched again at capacity 256.
 
-This repository mirrors the Google Drive folder `MyDrive/VectorDB_Final` that the Colab
-notebooks use as `ROOT`. Layout and file names match Drive so paths work unchanged.
+Final report: [`report/`](report/) (CS 594 Vector Databases, University of Illinois Chicago, Fall 2026).
 
-## Layout
+## Results
+
+NVIDIA Tesla T4, batch size 1,024. Fixed baseline is CAGRA at capacity 160; adaptive uses a 25% target rerun fraction.
+
+| Dataset | Method | QPS | Recall@10 | Mean latency | p95 latency |
+|---|---|---:|---:|---:|---:|
+| T2I (1M, 200-d) | Fixed CAGRA 160 | 25,213 | 98.15% | 39.5 ms | 42.1 ms |
+| | **Adaptive** | **34,642** (+37.4%) | **98.34%** | **16.5 ms** (−58.3%) | **29.7 ms** |
+| ImageNet-ALIGN (1.28M, 640-d) | Fixed CAGRA 160 | 10,323 | 99.19% | 82.2 ms | 98.8 ms |
+| | **Adaptive** | **13,559** (+31.4%) | 98.89% | **36.5 ms** (−55.6%) | **74.7 ms** |
+
+<p>
+  <img src="figures/updated/01_updated_recall_throughput.png" width="49%" alt="Recall-throughput trade-off on T2I">
+  <img src="results/latency/report_run/mean_latency.png" width="49%" alt="Mean latency by batch size on T2I">
+</p>
+
+**Where it doesn't help:**
+- At small batch sizes (128), adaptive search raises throughput but worsens latency.
+- On LAION-CLIP and COCO-Nomic, throughput drops (−5.6% and −23.3%).
+- Under simulated online arrivals, fixed CAGRA keeps lower tail latency.
+- An exploratory in-kernel early-stopping traversal (V5) saves 31.7% of distance computations, but is still slower than native CAGRA.
+
+## Repository layout
 
 | Path | Contents |
 |---|---|
-| `notebooks/Untitled0.ipynb` | Full development history (V1–V5.7): selector training, V4 fused selector and pooling, V5 in-kernel traversal, frozen test run, Drive reorganization. Latest version (166 cells). |
-| `notebooks/Adaptive_CAGRA_Final_Updated.ipynb` | Final held-out evaluation using frozen models and kernels (V4 vs CAGRA vs V5.7), plus the exploratory window sweep. |
-| `notebooks/Adaptive_CAGRA_Latency_Final.ipynb` | T2I latency experiment (batch 128/512/1024), SIFT1M and LAION-CLIP runs, and drivers for the scripts in `experiments/`. |
-| `experiments/` | Scripts run from the latency notebook: ImageNet-ALIGN fused/unfused, LAION fusion ablation, T2I simulated online arrivals. |
-| `V4_adaptive_cagra/` | V4 implementation: `gpu_bench_v4.py` (features, `FusedSelector`, k-means), earlier `gpu_bench.py`, data prep and index build. |
-| `V5_in_kernel_adaptive/kernels/` | Final V5.7 CUDA traversal kernels (fixed, logistic, decision tree, gradient boosting). |
-| `models/`, `configs/`, `data/` | Frozen V4/V5 models, `final_frozen_configs.json`, query splits and centroids. |
-| `results/` | All measured outputs, one timestamped folder per run (see mapping below). |
-| `figures/` | Figures generated from the results. |
-| `archive/results`, `archive/source` | Earlier V1–V5 benchmark outputs and scripts. |
-| `archive/cpu_prototype/` | Original NumPy CPU prototype (pre-GPU) with its logs and results. |
-| `environment.txt`, `requirements.txt` | Colab T4 environment: CUDA 13.0, cuVS 26.6.0, CuPy 14.0.1. |
+| `notebooks/01_development.ipynb` | Full development history, V1 to V5.7: selector training, fused selector, pooling, in-kernel traversal, frozen test run |
+| `notebooks/02_final_evaluation.ipynb` | Held-out evaluation with frozen models and kernels: adaptive vs CAGRA vs V5.7 |
+| `notebooks/03_latency_and_cross_dataset.ipynb` | T2I latency by batch size, SIFT1M and LAION-CLIP; runs the scripts in `experiments/` |
+| `experiments/` | ImageNet-ALIGN fused/unfused, LAION fusion ablation, T2I simulated online arrivals |
+| `v4_adaptive_cagra/` | Main method: features, `FusedSelector` CUDA kernel, k-means, benchmarking |
+| `v5_kernels/` | CUDA kernels for the exploratory early-stopping traversal |
+| `models/`, `configs/`, `data/` | Frozen selectors, final configuration, query splits and centroids |
+| `results/` | Measured outputs: `latency/`, `cross_dataset/<dataset>/`, `online/`, `exploratory/`, `test/`, `validation/` |
+| `figures/` | Figures generated from the results |
+| `archive/` | Earlier benchmark versions, the original NumPy CPU prototype, and Drive bookkeeping files |
 
-## Where each report result comes from
+## Where each reported number comes from
 
 | Report item | Source |
 |---|---|
-| Abstract, Table 5 (T2I), Table 6 (batch sizes) | `results/latency/20261129T192255_749540Z/summary.csv` |
-| Table 5 (ImageNet-ALIGN), Table 7 (fusion) | `results/cross_dataset/imagenet_align/20261129T204108_675621Z/` (`test_summary.csv`, `fusion_comparison.csv`, `baseline_comparison.csv`) |
+| Abstract, Tables 5–6 (T2I) | `results/latency/report_run/summary.csv` |
+| Table 5 (ImageNet-ALIGN), Table 7 (kernel fusion) | `results/cross_dataset/imagenet_align/` |
 | §7.1, Fig. 3 (initial T2I held-out) | `results/test/final_test_results.csv` |
-| §7.3 window 8,192 → 1,024 (p95 110.32 → 17.53 ms) | `results/exploratory/20261128T021527_886267Z/summary.csv` |
-| Table 8 SIFT1M, and fixed 96 vs adaptive 30% | `results/cross_dataset/sift1m/20261129T193520_306066Z/` (test and validation summaries) |
-| Table 8 LAION, LAION latency text | `results/cross_dataset/laion_clip_fusion/20261129T201958_003793Z/test_summary.csv` |
-| Table 8 COCO | `results/cross_dataset/coco_nomic/20261129T202840_959273Z/test_summary.csv` |
-| §7.6 online arrivals | `results/online/20261129T210900_885575Z/summary.csv` |
-| §8 V5.7 (31.66% savings, test QPS) | `results/validation/v5_7_verification.csv`, `results/test/final_test_results.csv` |
+| §7.3 pooling window | `results/exploratory/window_sweep_1/summary.csv` |
+| Table 8 (SIFT1M, LAION, COCO) | `results/cross_dataset/sift1m/`, `laion_clip_fusion/`, `coco_nomic/` |
+| §7.6 online arrivals | `results/online/summary.csv` |
+| §8 V5.7 traversal | `results/validation/v5_7_verification.csv`, `results/test/final_test_results.csv` |
 
-## Alignment notes
-
-- **Two T2I latency runs.** The report uses run `20261129T192255_749540Z`. The saved
-  outputs in `Adaptive_CAGRA_Latency_Final.ipynb` show a later rerun,
-  `20261129T210818_420125Z` (for example, V4 improved at batch 1024: 36,865 QPS in the
-  notebook vs 34,642 QPS in the report). Both runs are in `results/latency/`. Cell 164 of
-  `Untitled0.ipynb` displays the run the report uses.
-- **LAION numbers** in Table 8 come from the fusion-ablation rerun (`laion_clip_fusion`),
-  not the first `laion_clip` run.
-- **Experiment scripts.** The latency notebook originally ran these from `/content/`. It now
-  runs them from `{ROOT}/experiments/`. Copy `experiments/` into `MyDrive/VectorDB_Final/`
-  before re-running.
-- **COCO-Nomic.** The results are included, but the script that produced them is not.
-  `settings.json` in that run folder records its configuration.
-- On Drive, `Adaptive_CAGRA_Final_Updated.ipynb` and `Adaptive_CAGRA_Latency_Final.ipynb`
-  live in `MyDrive/VectorDB/`. Here they are in `notebooks/`. They locate data through
-  `ROOT`, so the move does not matter.
-
-## Data
-
-These files are not committed:
-
-- `data/queries_gt.npz` (31 MB). T2I queries and ground truth, regenerated by
-  `V4_adaptive_cagra/gpu_prepare.py`.
-- `data/sift-128-euclidean.hdf5` (501 MB). Downloaded by the SIFT1M cell.
-- The CPU prototype's `data/`.
-
-T2I base vectors come from the Yandex Text-to-Image benchmark. ImageNet-ALIGN, LAION-CLIP
-and COCO-Nomic come from the VIBE benchmark on Hugging Face (`vector-index-bench/vibe`).
+Notes:
+- `results/latency/rerun/` is a later repeat of the latency experiment, and its numbers appear in notebook 03's saved outputs. The report uses `report_run/`.
+- The script for the COCO-Nomic run is not included; its configuration is in `results/cross_dataset/coco_nomic/settings.json`.
 
 ## Reproducing
 
-Use Colab with a T4 GPU. Mount Drive with this folder at `MyDrive/VectorDB_Final`, then:
+Use Google Colab with a T4 GPU (CUDA 13). Copy this repository to Google Drive as `MyDrive/VectorDB_Final`, which the notebooks use as `ROOT`, then install the dependencies:
 
 ```
 %pip install --extra-index-url https://pypi.nvidia.com -r /content/drive/MyDrive/VectorDB_Final/requirements.txt
 ```
 
-Run `notebooks/Adaptive_CAGRA_Final_Updated.ipynb` or
-`notebooks/Adaptive_CAGRA_Latency_Final.ipynb` top to bottom. Both use the frozen models
-and splits and do not retrain the T2I selector.
+Run notebook 02 or 03 top to bottom. They load the frozen models and splits rather than retraining.
+
+Two data files are not committed. `data/queries_gt.npz` is regenerated by `v4_adaptive_cagra/gpu_prepare.py`, and `data/sift-128-euclidean.hdf5` is downloaded by the SIFT1M cell.
+
+Datasets: T2I from the Yandex Text-to-Image benchmark. ImageNet-ALIGN, LAION-CLIP and COCO-Nomic from VIBE (`vector-index-bench/vibe` on Hugging Face). SIFT1M from TEXMEX.

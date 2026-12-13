@@ -66,7 +66,7 @@ def run_laion():
     index = cagra.build(cagra.IndexParams(metric='inner_product',graph_degree=64,intermediate_graph_degree=128,build_algo='nn_descent'),X)
     sync(); build_seconds=time.perf_counter()-t
     # Reuse the prior trained model and centroids, even if the folder was moved.
-    candidates = [root/'results/cross_dataset'/name/'20261129T200906_087250Z'
+    candidates = [root/'results/cross_dataset'/name
                   for name in ['laion_clip','sift1m']]
     previous = next((p for p in candidates if (p/'selector.joblib').exists()
                      and (p/'centroids.npy').exists()), None)

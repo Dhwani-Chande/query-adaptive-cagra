@@ -4,7 +4,7 @@
   "batch_size": 1024,
   "repeats": 3,
   "build_seconds": 74.91735603300003,
-  "model_source": "/content/drive/MyDrive/VectorDB_Final/results/cross_dataset/laion_clip/20261129T200906_087250Z",
+  "model_source": "/content/drive/MyDrive/VectorDB_Final/results/cross_dataset/laion_clip",
   "test_methods": {
     "CAGRA 96": {
       "L": 96
