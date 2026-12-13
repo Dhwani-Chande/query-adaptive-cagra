@@ -1,0 +1,69 @@
+{
+  "methods": {
+    "CAGRA 128": [
+      128,
+      null,
+      null,
+      null
+    ],
+    "CAGRA 160": [
+      160,
+      null,
+      null,
+      null
+    ],
+    "CAGRA 192": [
+      192,
+      null,
+      null,
+      null
+    ],
+    "V4 original": [
+      48,
+      0.4,
+      8192,
+      null
+    ],
+    "V4 improved": [
+      48,
+      0.25,
+      1024,
+      null
+    ],
+    "V4 deadline": [
+      48,
+      0.25,
+      1024,
+      0.005
+    ]
+  },
+  "profiles": [
+    [
+      "Poisson 1000",
+      1000
+    ],
+    [
+      "Poisson 5000",
+      5000
+    ],
+    [
+      "Poisson 10000",
+      10000
+    ],
+    [
+      "Poisson 20000",
+      20000
+    ],
+    [
+      "Bursty 1000/20000",
+      null
+    ]
+  ],
+  "repeats": 3,
+  "max_batch": 1024,
+  "batch_wait_ms": 2,
+  "deadline_ms": 5,
+  "split": "previously used held-out T2I test queries; exploratory follow-up",
+  "timing": "real wall clock GPU execution, synthetic scheduled arrivals, single nonpreemptive worker; no networking",
+  "seed": 42
+}

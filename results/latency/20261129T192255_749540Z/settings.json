@@ -1,0 +1,33 @@
+{
+  "split": "previously used test split; follow-up",
+  "batch_sizes": [
+    128,
+    512,
+    1024
+  ],
+  "repeats": 5,
+  "methods": {
+    "CAGRA 128": {
+      "L": 128
+    },
+    "CAGRA 160": {
+      "L": 160
+    },
+    "CAGRA 192": {
+      "L": 192
+    },
+    "V4 original": {
+      "L": 48,
+      "fraction": 0.4,
+      "window": 8192
+    },
+    "V4 improved": {
+      "L": 48,
+      "fraction": 0.25,
+      "window": 1024
+    }
+  },
+  "pool_max": 1024,
+  "seed": 42,
+  "timing": "offline batch admission to synchronized GPU result; instrumented QPS"
+}

@@ -1,0 +1,44 @@
+{
+  "dataset_url": "https://huggingface.co/datasets/vector-index-bench/vibe/blob/main/laion-clip-512-normalized.hdf5",
+  "metric": "inner_product",
+  "batch_size": 1024,
+  "repeats": 3,
+  "build_seconds": 74.91735603300003,
+  "model_source": "/content/drive/MyDrive/VectorDB_Final/results/cross_dataset/laion_clip/20261129T200906_087250Z",
+  "test_methods": {
+    "CAGRA 96": {
+      "L": 96
+    },
+    "CAGRA 128": {
+      "L": 128
+    },
+    "CAGRA 160": {
+      "L": 160
+    },
+    "CAGRA 192": {
+      "L": 192
+    },
+    "V4 0.25 unfused": {
+      "L": 48,
+      "fraction": 0.25,
+      "selector": "unfused"
+    },
+    "V4 0.25 fused": {
+      "L": 48,
+      "fraction": 0.25,
+      "selector": "fused"
+    },
+    "V4 0.50 unfused": {
+      "L": 48,
+      "fraction": 0.5,
+      "selector": "unfused"
+    },
+    "V4 0.50 fused": {
+      "L": 48,
+      "fraction": 0.5,
+      "selector": "fused"
+    }
+  },
+  "timing": "offline batch admission to synchronized result",
+  "note": "same rebuilt graph and saved selector for both implementations; fused selector uses separate reference norm reduction and centroid GEMM"
+}

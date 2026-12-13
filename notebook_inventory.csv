@@ -1,0 +1,159 @@
+Cell,Type,Lines,First lines
+0,code,11,"import sys | import importlib.metadata as md | print(""Python:"", sys.version)"
+1,code,5,from google.colab import drive | drive.mount('/content/drive') | %cd /content/drive/MyDrive/VectorDB/adaptive-cagra-gpu
+2,code,2,!python gpu_prepare.py | !python gpu_build.py
+3,code,2,!python gpu_bench.py --smoke | !python gpu_analyze.py --bench bench_smoke.csv
+4,code,2,!python gpu_bench.py | !python gpu_analyze.py
+5,code,2,!python gpu_bench.py --smoke | !python gpu_analyze.py --bench bench_smoke_v2.csv
+6,code,3,!python gpu_bench.py | !python gpu_analyze.py | !python gpu_breakdown.py
+7,code,6,import pandas as pd | p = '/content/drive/MyDrive/VectorDB/gpu_results/bench_v2.csv' | C = pd.read_csv(p)
+8,code,3,"!nvidia-smi --query-gpu=temperature.gpu,clocks.sm,clocks_throttle_reasons.active --format=csv | !python gpu_bench.py | !python gpu_analyze.py"
+9,code,1,!pip install -q nvidia-ml-py
+10,code,2,!python gpu_bench.py --batches 1024 --cooldown 3 --out bench_v3_b1024.csv | !python gpu_analyze.py --bench bench_v3_b1024.csv
+11,code,2,!python gpu_bench_v4.py | !python gpu_analyze_v4.py
+12,code,24,"import cupy as cp | from cuvs.neighbors import cagra | print(""GPU architecture:"", cp.cuda.Device(0).compute_capability)"
+13,code,12,"import cupy as cp | kernel = cp.RawKernel(r''' | extern ""C"" __global__"
+14,code,1,!nvcc --list-gpu-code
+15,code,1,"!git ls-remote --tags https://github.com/NVIDIA/cuvs.git | grep ""26.06"""
+16,code,2,%cd /content | !git clone --depth 1 --branch v26.06.00 https://github.com/NVIDIA/cuvs.git cuvs-source
+17,code,5,"%cd /content/cuvs-source | !git rev-parse HEAD | !find cpp -iname ""*cagra*"""
+18,code,2,"!grep -R -n ""max_iterations"" cpp/src/neighbors \ | | grep -E ""cagra|single_cta"" | head -60"
+19,code,2,"!grep -R -n ""min_iterations"" cpp/src/neighbors \ | | grep -E ""cagra|single_cta"" | head -60"
+20,code,3,%cd /content/cuvs-source | !git switch -c adaptive-cagra | !git status
+21,code,2,!grep -nE 'while|for \(|break;|min_iteration|max_iteration|terminate|__syncthreads' \ | cpp/src/neighbors/detail/cagra/jit_lto_kernels/search_single_cta_jit.cuh
+22,code,1,!cat cpp/src/neighbors/detail/cagra/jit_lto_kernels/search_single_cta_jit.cuh
+23,code,7,%cd /content/cuvs-source | !free -h | !df -h /content
+24,code,1,!bash build.sh -h
+25,code,2,!pip install ninja | !ninja --version
+26,code,13,%cd /content/cuvs-source | !cmake -S cpp -B cpp/build -G Ninja \ | -DCMAKE_CUDA_ARCHITECTURES=75-real \
+27,code,2,%cd /content/cuvs-source | !grep -E '^(CMAKE_CUDA_ARCHITECTURES|CUTLASS_NVCC_ARCHS|BUILD_TESTS|BUILD_C_LIBRARY|BUILD_MG_ALGOS|BUILD_SHARED_LIBS|CUVS_COMPILE_DYNAMIC_ONLY):' cpp/bui
+28,code,5,!cmake -S cpp -B cpp/build \ | -DCUVS_COMPILE_DYNAMIC_ONLY=ON \ | -DCUTLASS_NVCC_ARCHS=75 \
+29,code,4,!ninja -C cpp/build -n > /content/cuvs_dry_run.log | !head -10 /content/cuvs_dry_run.log | !tail -10 /content/cuvs_dry_run.log
+30,code,8,"import cupy as cp | from cuvs.neighbors import cagra | print(""CAGRA module methods:"")"
+31,code,2,"print(""Graph attribute:"", hasattr(index, ""graph"")) | print(""Graph degree:"", index.graph_degree)"
+32,code,1,!nvidia-smi
+33,code,6,"import importlib.metadata as md | for package in [""cuvs-cu13"", ""cupy-cuda13x""]: | try:"
+34,code,17,import cupy as cp | from cuvs.neighbors import cagra | # Generate synthetic dataset
+35,code,19,import cupy as cp | from cuvs.neighbors import cagra | graph = cp.ascontiguousarray(
+36,code,33,"cp.random.seed(123) | test_queries = cp.random.random( | (100, base.shape[1]),"
+37,code,29,import time | import pandas as pd | results = []
+38,code,180,import cupy as cp | import numpy as np | cuda_code = r'''
+39,code,6,"for name in [ | ""cp"", ""np"", ""base"", ""graph"", | ""test_queries"", ""ground_truth"","
+40,code,62,"def custom_search(queries, max_iters=160): | queries = cp.ascontiguousarray( | queries, dtype=cp.float32"
+41,code,22,assert bool(cp.all(pred >= 0).item()) | assert bool(cp.all(pred < base.shape[0]).item()) | # Check for duplicate neighbors
+42,code,20,import pandas as pd | results = [] | query_recalls = {}
+43,code,25,"import numpy as np | import pandas as pd | budgets = [10, 20, 40, 80, 120, 160]"
+44,code,68,"import numpy as np | import pandas as pd | budgets = [10, 20, 40, 80, 120, 160]"
+45,code,5,# Preserve our original implementation | cuda_code_v5_0 = cuda_code | search_kernel_v5_0 = search_kernel
+46,code,4,"df_baseline.to_csv(""original_cagra_baseline.csv"", index=False) | df_v5.to_csv(""v5_fixed_search.csv"", index=False) | df_difficulty.to_csv(""v5_query_difficulty.csv"", index=False)"
+47,code,54,# Create a separate V5.1 implementation | cuda_code_v5_1 = cuda_code_v5_0 | # Add output buffers for intermediate features
+48,code,59,"def custom_search_v5_1(queries, max_iters=160): | queries = cp.ascontiguousarray( | queries, dtype=cp.float32"
+49,code,23,"feature_names = [ | ""Best distance"", | ""Mean top-10 distance"","
+50,code,65,import numpy as np | import pandas as pd | features_cpu = features51.get()
+51,code,20,# Analyze differences between queries that | # should stop and queries that should continue | analysis_features = [
+52,code,18,"df_training.to_csv( | ""v5_1_synthetic_features.csv"", | index=False"
+53,code,18,import zipfile | from google.colab import files | backup_files = [
+54,code,28,# Create a separate inner-product implementation | cuda_code_v5_ip = cuda_code_v5_1 | import re
+55,code,28,"# Build a new graph using inner product | ip_params = cagra.IndexParams( | metric=""inner_product"","
+56,code,56,"def custom_search_ip(queries, max_iters=160): | queries = cp.ascontiguousarray( | queries, dtype=cp.float32"
+57,code,21,# Verify valid node IDs | assert bool(cp.all(p_ip >= 0).item()) | assert bool(cp.all(p_ip < base.shape[0]).item())
+58,code,10,"!find /content/drive/MyDrive -maxdepth 6 -type f \ | \( -iname ""*t2i*"" \ | -o -iname ""*.fbin"" \"
+59,code,2,!ls -lh /content/drive/MyDrive/VectorDB/ | !du -ah /content/drive/MyDrive/VectorDB/ | sort -rh | head -50
+60,code,3,!cat /content/drive/MyDrive/VectorDB/adaptive-cagra-gpu/gpu_common.py | !cat /content/drive/MyDrive/VectorDB/adaptive-cagra-gpu/gpu_prepare.py | !cat /content/drive/MyDrive/VectorD
+61,code,9,"import numpy as np | path = ""/content/drive/MyDrive/VectorDB/gpu_results/queries_gt.npz"" | with np.load(path) as saved_data:"
+62,code,2,%cd /content/drive/MyDrive/VectorDB/adaptive-cagra-gpu | !python gpu_prepare.py
+63,code,7,"import os | for filename in [""base.fbin"", ""query.fbin""]: | path = f""/content/work/{filename}"""
+64,code,40,import numpy as np | import cupy as cp | from cuvs.neighbors import cagra
+65,code,25,"import time | params_t2i = cagra.IndexParams( | metric=""inner_product"","
+66,code,20,# Create a separate T2I-compatible CUDA kernel | cuda_code_v5_t2i = cuda_code_v5_ip | # Increase neighbor buffer capacity
+67,code,50,"def custom_search_t2i(queries, max_iters=160): | queries = cp.ascontiguousarray( | queries, dtype=cp.float32"
+68,code,65,import pandas as pd | import time | rng = np.random.default_rng(42)
+69,code,32,"import pandas as pd | budgets = [10, 20, 40, 80, 120, 160, 240] | t2i_budget_results = []"
+70,code,18,"import matplotlib.pyplot as plt | plt.figure(figsize=(9, 5)) | for workload in [""ID"", ""OOD""]:"
+71,code,57,"import numpy as np | import pandas as pd | budgets = [10, 20, 40, 80, 120, 160]"
+72,code,57,"baseline_results = [] | policies = { | ""Fixed search"": {""ID"": 160, ""OOD"": 160},"
+73,code,29,# Preserve the existing T2I kernel | cuda_code_v5_t2i_original = cuda_code_v5_t2i | # Create a new feature collection kernel
+74,code,51,"def custom_search_v5_2(queries, max_iters=160): | queries = cp.ascontiguousarray( | queries, dtype=cp.float32"
+75,code,31,"for workload, sample in [ | (""ID"", id_sample), | (""OOD"", ood_sample)"
+76,code,63,import numpy as np | import pandas as pd | rng = np.random.default_rng(42)
+77,code,8,"np.savez( | ""/content/drive/MyDrive/VectorDB/gpu_results/v5_query_splits.npz"", | development=development_ids,"
+78,code,71,import numpy as np | import pandas as pd | from tqdm.auto import tqdm
+79,code,26,"print(""Unique training queries:"", | df_t2i_train[""query_id""].nunique()) | print(""\nTarget distribution:"")"
+80,code,32,"df_t2i_val = collect_training_features( | val_ids, | batch_size=128"
+81,code,34,from sklearn.preprocessing import StandardScaler | from sklearn.pipeline import Pipeline | from sklearn.linear_model import LogisticRegression
+82,code,89,import time | def make_logistic(): | return Pipeline([
+83,code,50,"from tqdm.auto import tqdm | def collect_search_costs(query_ids, batch_size=128): | rows = []"
+84,code,40,"merged_check = df_t2i_val.merge( | df_val_costs, | on=[""query_id"", ""iteration""],"
+85,code,68,import numpy as np | import pandas as pd | # Fixed-budget validation baseline
+86,code,58,"thresholds = [ | 0.001, 0.0025, 0.005, | 0.01, 0.02, 0.03, 0.05,"
+87,code,65,"from itertools import product | budgets = [10, 20, 40, 80, 120, 160] | baseline_policy_results = []"
+88,code,46,"best_baselines = [] | for tolerance in [0.1, 0.25, 0.5, 1.0]: | eligible = df_optimized_baselines["
+89,code,97,from itertools import product | heuristic_results = [] | turnover = df_t2i_val[
+90,code,35,"best_heuristics = [] | for tolerance in [0.1, 0.25, 0.5, 1.0]: | eligible = df_heuristic_policies["
+91,code,14,"lines = cuda_code_v5_2.splitlines() | keywords = [ | ""seed"","
+92,code,3,"print(""\n"".join( | cuda_code_v5_2.splitlines()[:100] | ))"
+93,code,24,# Preserve previous kernel | cuda_code_v5_2_1 = cuda_code_v5_2 | # Add permanent query IDs as a kernel argument
+94,code,55,"def custom_search_v5_2_1(query_ids, max_iters=160): | query_ids = cp.ascontiguousarray( | cp.asarray(query_ids, dtype=cp.int32)"
+95,code,43,"rng = np.random.default_rng(42) | for workload, sample in [ | (""ID"", id_sample),"
+96,code,22,# Preserve previous experimental data | df_t2i_train_preliminary = df_t2i_train.copy() | df_t2i_val_preliminary = df_t2i_val.copy()
+97,code,58,"# Verify independent query sets | assert set(df_t2i_train[""query_id""]) == set(train_ids) | assert set(df_t2i_val[""query_id""]) == set(val_ids)"
+98,code,138,import numpy as np | import pandas as pd | import time
+99,code,6,"import joblib | joblib.dump( | trained_models,"
+100,code,93,"# Refresh the corrected fixed-search baseline | fixed_val = df_val_costs[ | df_val_costs[""iteration""] == 160"
+101,code,38,"strict_policy_results = [] | for tolerance in [0.1, 0.25, 0.5, 1.0]: | eligible = df_adaptive_policies["
+102,code,51,"lr_pipeline = trained_models[ | ""Logistic regression"" | ][""model""]"
+103,code,6,"for i, line in enumerate( | cuda_code_v5_2_1.splitlines(), | start=1"
+104,code,103,# Preserve V5.2.1 | cuda_code_v5_3 = cuda_code_v5_2_1 | # 1. Add model parameters to kernel arguments
+105,code,72,"lr_weights_gpu = cp.asarray( | lr_weights, dtype=cp.float32 | )"
+106,code,23,"for workload, sample in [ | (""ID"", id_sample), | (""OOD"", ood_sample)"
+107,code,23,"actual_results = [] | for workload, sample in [ | (""ID"", id_sample),"
+108,code,87,threshold = 0.015 | # Expected stopping decisions from Python | lr_model = trained_models[
+109,code,37,"comparison = pd.DataFrame([ | { | ""Method"": ""Fixed search"","
+110,code,53,import time | import numpy as np | import pandas as pd
+111,code,47,benchmark_results = [] | # Same validation queries for every experiment | benchmark_ids = val_ids[:4096]
+112,code,25,"from sklearn.tree import export_text | dt_model = trained_models[ | ""Decision tree"""
+113,code,45,"dt_model = trained_models[""Decision tree""][""model""] | tree = dt_model.tree_ | def generate_cuda_tree(node=0, depth=1):"
+114,code,63,"tree_test_code = cuda_tree_function + r"""""" | extern ""C"" __global__ | void test_tree("
+115,code,34,"cuda_code_v5_4 = cuda_tree_function + ""\n"" + cuda_code_v5_3 | # Replace logistic regression inference | old = """"""float logit = model_bias;"
+116,code,65,"def custom_search_v5_4( | query_ids, | max_iters=160,"
+117,code,44,"dt_actual_results = [] | for workload, sample in [ | (""ID"", id_sample),"
+118,code,95,threshold_dt = 0.05 | # Expected stopping decisions | probabilities_dt = dt_model.predict_proba(
+119,code,50,import inspect | benchmark_source = inspect.getsource( | benchmark_v5_3
+120,code,35,"gb_model = trained_models[ | ""Gradient boosting"" | ][""model""]"
+121,code,90,"gb_model = trained_models[""Gradient boosting""][""model""] | all_trees = [ | predictor"
+122,code,11,"cuda_gb_function = cuda_gb_function.replace( | ""#include <math.h>\n"", | """""
+123,code,83,"from scipy.special import expit | gb_test_code = cuda_gb_function + r"""""" | extern ""C"" __global__"
+124,code,34,"cuda_code_v5_5 = ( | cuda_gb_function + ""\n"" + cuda_code_v5_3 | )"
+125,code,69,"def custom_search_v5_5( | query_ids, | max_iters=160,"
+126,code,43,"gb_actual_results = [] | for workload, sample in [ | (""ID"", id_sample),"
+127,code,95,threshold_gb = 0.06 | # Expected stopping decisions from Python | probabilities_gb = gb_model.predict_proba(
+128,code,85,"import time | def benchmark_v5_5( | query_ids,"
+129,code,103,import time | import numpy as np | import pandas as pd
+130,code,19,"print(""Visited-node operations in V5.2.1:\n"") | kernel_lines = cuda_code_v5_2_1.splitlines() | for i, line in enumerate(kernel_lines):"
+131,code,9,"print(""All visited-node accesses:\n"") | kernel_lines = cuda_code_v5_2_1.splitlines() | for i, line in enumerate(kernel_lines):"
+132,code,46,import re | def convert_to_bitset(cuda_code): | code = cuda_code
+133,code,71,"def custom_search_v5_6_fixed( | query_ids, | max_iters=160"
+134,code,43,"output_names = [ | ""Neighbor IDs"", | ""Distances"","
+135,code,21,"bitset_kernels = {} | adaptive_sources = { | ""logistic"": cuda_code_v5_3,"
+136,code,101,"def custom_search_v5_6( | query_ids, | model=""gradient_boosting"","
+137,code,56,"original_methods = { | ""fixed"": custom_search_v5_2_1, | ""logistic"": custom_search_v5_3,"
+138,code,141,import time | import numpy as np | import pandas as pd
+139,code,15,"kernel_lines = cuda_code_v5_5.splitlines() | print(""Checkpoint-related CUDA operations:\n"") | for i, line in enumerate(kernel_lines):"
+140,code,22,kernel_lines = cuda_code_v5_5.splitlines() | # Locate the checkpoint block | start = next(
+141,code,111,import re | def optimize_checkpoint_storage(cuda_code): | code = cuda_code
+142,code,49,cuda_code_v5_7_fixed = cuda_code_v5_6_fixed | # Locate checkpoint block | checkpoint_start = cuda_code_v5_7_fixed.index(
+143,code,97,"def custom_search_v5_7( | query_ids, | model=""gradient_boosting"","
+144,code,96,"v5_7_verification_results = [] | models = [ | ""fixed"","
+145,code,158,import time | import numpy as np | import pandas as pd
+146,code,57,"fixed_budget_results = [] | budgets = sorted(set( | [10, 20, 30, 40, 50, 60, 70, 80,"
+147,code,105,"routing_results = [] | fixed_row = df_fine_fixed_budgets.loc[ | df_fine_fixed_budgets[""Budget""] == 160"
+148,code,8,"print(""Heuristic policy table shape:"") | print(df_heuristic_policies.shape) | print(""\nAvailable columns:"")"
+149,code,75,# Use the existing heuristic results | df_strict_heuristics = df_heuristic_policies.copy() | fixed_row = df_fine_fixed_budgets.loc[
+150,code,75,"comparison_results = [] | for tolerance in [0.1, 0.25, 0.5, 1.0]: | # Best fine-grained fixed budget"
+151,code,97,from cuvs.neighbors import cagra | import time | import numpy as np
+152,code,117,"import time | final_val_methods = { | ""Fixed 125"": lambda q:"
+153,code,26,"import os | project_dir = ""/content/drive/MyDrive/VectorDB"" | for root, dirs, files in os.walk(project_dir):"
+154,code,31,"from pathlib import Path | import pandas as pd | project_dir = Path(""/content/drive/MyDrive/VectorDB"")"
+155,code,252,import sys | import time | import numpy as np
+156,code,137,import joblib | import json | # Freeze configurations BEFORE test evaluation
+157,code,0,

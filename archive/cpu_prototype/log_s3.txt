@@ -1,0 +1,113 @@
+rows=139806 checkpoints=60875 train rows=30443 | positive rate train=0.117
+final recall @ itopk=128: ID=0.9992 OOD=0.9836
+score3 weights (standardized) alpha,beta,gamma = [-0.765  0.981  0.515] bias = -2.266
+
+=== Experiment 1: predicting 'more search helps' (test queries) ===
+subset             ID    OOD  mixed
+predictor                          
+all_hgb         0.938  0.890  0.919
+all_logreg      0.939  0.887  0.912
+feat:F_all      0.844  0.814  0.799
+feat:F_topk     0.691  0.669  0.674
+feat:I_best     0.654  0.621  0.624
+feat:I_k        0.786  0.761  0.766
+feat:gap        0.124  0.140  0.124
+feat:it         0.151  0.184  0.197
+feat:log_ndist  0.320  0.282  0.345
+feat:new_win    0.893  0.853  0.863
+feat:turnover   0.787  0.764  0.769
+score3_logreg   0.770  0.767  0.772
+(feature AUC < 0.5 means the feature is inversely related; |AUC-0.5| is what matters)
+
+=== Experiment 2: cost at matched recall (test queries; baseline = best fixed itopk) ===
+subset  target                   method  n_dist  iters  dist_saving_%  iter_saving_%
+    ID    0.95                   oracle   565.7    5.1            0.4           10.2
+    ID    0.95               all_logreg   566.6    5.1            0.2           10.2
+    ID    0.95              fixed_itopk   567.8    5.7            0.0            0.0
+    ID    0.95                  all_hgb   568.2    5.1           -0.1            9.8
+    ID    0.95            score3_logreg   568.4    5.1           -0.1            9.4
+    ID    0.95       fixed_cap@itopk128   580.5    5.4           -2.2            5.0
+    ID    0.95               dabs_style   605.1    5.7           -6.6           -1.6
+    ID    0.97                   oracle   577.7    5.2            1.8           11.9
+    ID    0.97              fixed_itopk   588.3    5.9            0.0            0.0
+    ID    0.97                  all_hgb   599.6    5.5           -1.9            6.5
+    ID    0.97               dabs_style   605.1    5.7           -2.9            3.1
+    ID    0.97               all_logreg   606.3    5.6           -3.1            4.8
+    ID    0.97            score3_logreg   617.5    6.0           -5.0           -0.7
+    ID    0.97       fixed_cap@itopk128   627.6    6.3           -6.7           -5.6
+    ID    0.98                   oracle   590.1    5.4            8.2           22.4
+    ID    0.98               dabs_style   632.1    6.3            1.7            9.4
+    ID    0.98                  all_hgb   636.4    6.1            1.1           12.4
+    ID    0.98              fixed_itopk   643.2    6.9            0.0            0.0
+    ID    0.98               all_logreg   651.2    6.3           -1.2            9.0
+    ID    0.98            score3_logreg   667.4    6.9           -3.8            0.9
+    ID    0.98       fixed_cap@itopk128   668.4    7.1           -3.9           -1.8
+    ID    0.99                   oracle   618.0    5.8           18.1           37.0
+    ID    0.99               dabs_style   748.3    9.0            0.8            2.0
+    ID    0.99                  all_hgb   750.1    8.1            0.5           12.1
+    ID    0.99              fixed_itopk   754.2    9.2            0.0            0.0
+    ID    0.99       fixed_cap@itopk128   778.6    9.4           -3.2           -2.2
+    ID    0.99               all_logreg   798.4    8.9           -5.9            4.0
+    ID    0.99            score3_logreg  1149.0   19.2          -52.3         -107.4
+   OOD    0.95                   oracle   879.2    8.9           26.5           42.7
+   OOD    0.95                  all_hgb  1133.6   13.0            5.3           16.5
+   OOD    0.95               dabs_style  1134.3   14.1            5.2            9.5
+   OOD    0.95               all_logreg  1157.7   13.2            3.3           15.2
+   OOD    0.95              fixed_itopk  1196.7   15.6            0.0            0.0
+   OOD    0.95       fixed_cap@itopk128  1252.1   16.2           -4.6           -3.9
+   OOD    0.95            score3_logreg  1471.4   21.0          -23.0          -34.6
+   OOD    0.97                   oracle   950.0   10.1           37.9           54.2
+   OOD    0.97               dabs_style  1333.1   18.0           12.9           18.5
+   OOD    0.97                  all_hgb  1357.9   17.0           11.3           22.7
+   OOD    0.97               all_logreg  1473.2   18.9            3.7           14.1
+   OOD    0.97              fixed_itopk  1530.2   22.0            0.0            0.0
+   OOD    0.97       fixed_cap@itopk128  1623.4   23.4           -6.1           -6.4
+   OOD    0.97            score3_logreg  1826.1   28.2          -19.3          -27.8
+   OOD    0.98                   oracle   985.4   10.7           43.6           59.5
+   OOD    0.98               dabs_style  1559.5   22.4           10.8           14.8
+   OOD    0.98                  all_hgb  1636.3   22.5            6.4           14.5
+   OOD    0.98               all_logreg  1716.2   23.8            1.8            9.6
+   OOD    0.98              fixed_itopk  1748.2   26.4            0.0            0.0
+   OOD    0.98       fixed_cap@itopk128  1821.2   27.5           -4.2           -4.2
+   OOD    0.98            score3_logreg  2003.4   31.8          -14.6          -20.5
+   OOD    0.99                  all_hgb     NaN    NaN            NaN            NaN
+   OOD    0.99               all_logreg     NaN    NaN            NaN            NaN
+   OOD    0.99               dabs_style     NaN    NaN            NaN            NaN
+   OOD    0.99       fixed_cap@itopk128     NaN    NaN            NaN            NaN
+   OOD    0.99              fixed_itopk     NaN    NaN            NaN            NaN
+   OOD    0.99                   oracle     NaN    NaN            NaN            NaN
+   OOD    0.99            score3_logreg     NaN    NaN            NaN            NaN
+ mixed    0.95                   oracle   697.8    6.6           15.9           33.0
+ mixed    0.95                  all_hgb   786.0    7.9            5.3           19.4
+ mixed    0.95               dabs_style   795.9    8.8            4.1           11.1
+ mixed    0.95 router_itopk(true label)   808.6    9.4            2.6            5.2
+ mixed    0.95            score3_logreg   808.9    8.7            2.5           12.1
+ mixed    0.95               all_logreg   811.8    8.3            2.2           15.9
+ mixed    0.95              fixed_itopk   830.0    9.9            0.0            0.0
+ mixed    0.95       fixed_cap@itopk128   871.8   10.3           -5.0           -4.4
+ mixed    0.97                   oracle   749.7    7.4           28.6           48.2
+ mixed    0.97                  all_hgb   939.5   10.5           10.5           26.3
+ mixed    0.97               dabs_style   955.5   12.0            9.0           16.0
+ mixed    0.97               all_logreg   975.5   11.0            7.0           23.0
+ mixed    0.97 router_itopk(true label)   991.6   12.7            5.5           11.2
+ mixed    0.97              fixed_itopk  1049.4   14.3            0.0            0.0
+ mixed    0.97       fixed_cap@itopk128  1100.6   15.0           -4.9           -5.1
+ mixed    0.97            score3_logreg  1303.7   19.9          -24.2          -39.4
+ mixed    0.98                   oracle   783.4    7.9           37.8           57.8
+ mixed    0.98                  all_hgb  1067.3   12.9           15.3           31.6
+ mixed    0.98               dabs_style  1077.6   14.5           14.5           22.8
+ mixed    0.98               all_logreg  1153.3   14.3            8.4           24.1
+ mixed    0.98 router_itopk(true label)  1207.2   16.8            4.2           10.9
+ mixed    0.98              fixed_itopk  1259.6   18.8            0.0            0.0
+ mixed    0.98       fixed_cap@itopk128  1323.8   19.9           -5.1           -5.8
+ mixed    0.98            score3_logreg  1572.6   26.0          -24.8          -38.5
+ mixed    0.99                   oracle   817.1    8.5           49.5           68.7
+ mixed    0.99                  all_hgb  1407.3   20.2           13.1           25.5
+ mixed    0.99               dabs_style  1407.5   21.7           13.1           20.0
+ mixed    0.99 router_itopk(true label)  1541.6   24.1            4.8           11.0
+ mixed    0.99               all_logreg  1601.2   24.2            1.1           10.5
+ mixed    0.99              fixed_itopk  1619.1   27.1            0.0            0.0
+ mixed    0.99       fixed_cap@itopk128  1665.9   27.8           -2.9           -2.9
+ mixed    0.99            score3_logreg  1841.4   32.2          -13.7          -18.9
+
+saved results_L128_s3/exp1_prediction.csv, exp2_curves.csv, exp2_matched_recall.csv, exp2_tradeoff.png

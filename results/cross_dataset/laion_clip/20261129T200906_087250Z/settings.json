@@ -1,0 +1,60 @@
+{
+  "dataset_url": "https://huggingface.co/datasets/vector-index-bench/vibe/blob/main/laion-clip-512-normalized.hdf5",
+  "metric": "inner_product",
+  "batch_size": 1024,
+  "repeats": 3,
+  "build_seconds": 74.26788963599984,
+  "training_positive_fraction": 0.22566666666666665,
+  "test_methods": {
+    "CAGRA 32": {
+      "L": 32
+    },
+    "CAGRA 48": {
+      "L": 48
+    },
+    "CAGRA 64": {
+      "L": 64
+    },
+    "CAGRA 96": {
+      "L": 96
+    },
+    "CAGRA 128": {
+      "L": 128
+    },
+    "CAGRA 160": {
+      "L": 160
+    },
+    "CAGRA 192": {
+      "L": 192
+    },
+    "CAGRA 256": {
+      "L": 256
+    },
+    "V4 0.10": {
+      "L": 48,
+      "fraction": 0.1
+    },
+    "V4 0.20": {
+      "L": 48,
+      "fraction": 0.2
+    },
+    "V4 0.25": {
+      "L": 48,
+      "fraction": 0.25
+    },
+    "V4 0.30": {
+      "L": 48,
+      "fraction": 0.3
+    },
+    "V4 0.40": {
+      "L": 48,
+      "fraction": 0.4
+    },
+    "V4 0.50": {
+      "L": 48,
+      "fraction": 0.5
+    }
+  },
+  "timing": "offline batch admission to synchronized result; excludes network/arrival queue",
+  "note": "dataset-specific training; ID heldout images, OOD text; all methods predeclared; exact GT recomputed"
+}

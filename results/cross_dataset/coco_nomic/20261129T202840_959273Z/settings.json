@@ -1,0 +1,97 @@
+{
+  "dataset_url": "https://huggingface.co/datasets/vector-index-bench/vibe/blob/main/coco-nomic-768-normalized.hdf5",
+  "metric": "inner_product",
+  "batch_size": 1024,
+  "repeats": 3,
+  "build_seconds": 12.921299693000037,
+  "training_positive_fraction": 0.5823333333333334,
+  "queries_per_modality": 3000,
+  "test_methods": {
+    "CAGRA 32": {
+      "L": 32
+    },
+    "CAGRA 48": {
+      "L": 48
+    },
+    "CAGRA 64": {
+      "L": 64
+    },
+    "CAGRA 96": {
+      "L": 96
+    },
+    "CAGRA 128": {
+      "L": 128
+    },
+    "CAGRA 160": {
+      "L": 160
+    },
+    "CAGRA 192": {
+      "L": 192
+    },
+    "CAGRA 256": {
+      "L": 256
+    },
+    "V4 0.10 unfused": {
+      "L": 48,
+      "fraction": 0.1,
+      "selector": "unfused"
+    },
+    "V4 0.10 fused": {
+      "L": 48,
+      "fraction": 0.1,
+      "selector": "fused"
+    },
+    "V4 0.20 unfused": {
+      "L": 48,
+      "fraction": 0.2,
+      "selector": "unfused"
+    },
+    "V4 0.20 fused": {
+      "L": 48,
+      "fraction": 0.2,
+      "selector": "fused"
+    },
+    "V4 0.25 unfused": {
+      "L": 48,
+      "fraction": 0.25,
+      "selector": "unfused"
+    },
+    "V4 0.25 fused": {
+      "L": 48,
+      "fraction": 0.25,
+      "selector": "fused"
+    },
+    "V4 0.30 unfused": {
+      "L": 48,
+      "fraction": 0.3,
+      "selector": "unfused"
+    },
+    "V4 0.30 fused": {
+      "L": 48,
+      "fraction": 0.3,
+      "selector": "fused"
+    },
+    "V4 0.40 unfused": {
+      "L": 48,
+      "fraction": 0.4,
+      "selector": "unfused"
+    },
+    "V4 0.40 fused": {
+      "L": 48,
+      "fraction": 0.4,
+      "selector": "fused"
+    },
+    "V4 0.50 unfused": {
+      "L": 48,
+      "fraction": 0.5,
+      "selector": "unfused"
+    },
+    "V4 0.50 fused": {
+      "L": 48,
+      "fraction": 0.5,
+      "selector": "fused"
+    }
+  },
+  "timing": "offline batch admission to synchronized result",
+  "note": "same graph and dataset-trained selector for both implementations; fused selector uses separate reference norm reduction and centroid GEMM"
+}

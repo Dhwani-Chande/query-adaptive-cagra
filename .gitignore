@@ -1,0 +1,11 @@
+# Large or regenerable data (see README "Data")
+data/sift-128-euclidean.hdf5
+data/queries_gt.npz
+archive/cpu_prototype/data/
+
+# Python / OS
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.DS_Store

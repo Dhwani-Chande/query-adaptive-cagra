@@ -1,0 +1,7 @@
+cuvs-cu13==26.6.0
+cupy-cuda13x==14.0.1
+numpy==2.4.6
+pandas==2.2.3
+scikit-learn==1.6.1
+joblib==1.6.0
+matplotlib==3.10.0

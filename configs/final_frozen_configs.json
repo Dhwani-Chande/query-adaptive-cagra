@@ -1,0 +1,35 @@
+{
+    "batch_size": 1024,
+    "v4_policies": [
+        {
+            "L1": 48,
+            "L2": 256,
+            "fraction": 0.2
+        },
+        {
+            "L1": 48,
+            "L2": 256,
+            "fraction": 0.4
+        }
+    ],
+    "fixed_cagra": [
+        128,
+        176,
+        192
+    ],
+    "v5_policies": [
+        {
+            "model": "fixed",
+            "max_iters": 125
+        },
+        {
+            "model": "fixed",
+            "max_iters": 160
+        },
+        {
+            "model": "gradient_boosting",
+            "threshold": 0.06
+        }
+    ],
+    "repeats": 5
+}

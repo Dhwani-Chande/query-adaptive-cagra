@@ -1,0 +1,25 @@
+{
+  "dataset_url": "https://ann-benchmarks.com/sift-128-euclidean.hdf5",
+  "metric": "sqeuclidean",
+  "batch_size": 1024,
+  "repeats": 3,
+  "build_seconds": 73.88908677000018,
+  "training_positive_fraction": 0.0708,
+  "validation_pair": [
+    2.37061190525724,
+    "V4 0.20",
+    "CAGRA 256",
+    -0.22400000000001796
+  ],
+  "frozen_test_methods": {
+    "V4 0.20": {
+      "L": 48,
+      "fraction": 0.2
+    },
+    "CAGRA 256": {
+      "L": 256
+    }
+  },
+  "timing": "offline batch admission to synchronized result; excludes network/arrival queue",
+  "note": "dataset-specific retraining, not zero-shot transfer; no OOD labels"
+}

@@ -1,0 +1,5 @@
+Model,Queries verified,Output agreement (%),Mismatches
+fixed,4950,100.0,0
+logistic,4950,100.0,0
+decision_tree,4950,100.0,0
+gradient_boosting,4950,100.0,0
